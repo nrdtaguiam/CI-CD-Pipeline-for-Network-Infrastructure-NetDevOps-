@@ -1,0 +1,34 @@
+! Cisco Router Configuration Template
+hostname {{ hostname }}
+!
+ip routing
+ipv6 unicast-routing
+!
+interface GigabitEthernet0/0
+ description WAN Interface
+ ip address {{ wan_ipv4 }} {{ wan_mask }}
+ ipv6 address {{ wan_ipv6 }}
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description LAN Interface
+ ip address {{ lan_ipv4 }} {{ lan_mask }}
+ ipv6 address {{ lan_ipv6 }}
+ no shutdown
+!
+ip access-list extended WAN_INBOUND
+{% for rule in acl_rules %}
+ {{ rule }}
+{% endfor %}
+!
+username admin privilege 15 secret {{ admin_secret }}
+!
+line con 0
+ exec-timeout 15 0
+line vty 0 4
+ privilege 15
+ login local
+ transport input {{ vty_transport }}
+ exec-timeout 15 0
+!
+end
